@@ -1,0 +1,340 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Pairwise Equal LCMs in Dense Sets (Erd\H{o}s \#536)]{Pairwise Equal Least Common Multiples in Dense Sets (Erd\H{o}s Problem \#536): A Formally Verified Proof in Lean~4}
+\author{Raditya Muhyidin Wijaya}
+\date{December 14, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present a complete, formally verified proof in Lean~4 of Erd\H{o}s Problem~\#536: for every $\varepsilon > 0$ and all sufficiently large $N$, every subset $A \subseteq \{1,\ldots,N\}$ with $|A| \ge \varepsilon N$ contains three distinct elements $a, b, c \in A$ satisfying $[a,b] = [b,c] = [a,c]$. Following the balanced pair-product cube approach of S.~Wang and the finite-group Roth discrete-transfer reduction of \texttt{@AndrewG179} (\texttt{open-math-agents}, Apache-2.0), we establish an explicit, elementary finite-scale local lemma via prefix-regularity second-moment bounds on ternary prime labellings, an anchor-binned triple distribution with controlled vertex capacity, and a telescoping tensor-product cover of the reduced-residue divisor law. The end-to-end Lean~4 proof (\texttt{proofs/Erdos536.erdos\_536.lean}, 132,434 bytes, 3,011 lines, 0~\texttt{sorry}s, 0~warnings, standard axioms only) passed official CI verification (\texttt{lefttosolve2/open-math-agents\#284371}, receipt~\texttt{seq=93956}).
+\end{abstract}
+
+\maketitle
+
+\section*{Main Result}
+\begin{theorem}[Erd\H{o}s Problem \#536]
+For every $\varepsilon > 0$, there exists $N_0(\varepsilon)$ such that for every integer $N \ge N_0(\varepsilon)$ and every subset $A \subseteq \{1,\ldots,N\}$ with $|A| \ge \varepsilon N$, there exist three distinct integers $a, b, c \in A$ such that
+\[
+  \operatorname{lcm}(a, b) = \operatorname{lcm}(b, c) = \operatorname{lcm}(a, c).
+\]
+\end{theorem}
+
+
+\section{Target and local lemma}
+
+
+Given \(\varepsilon>0\), for all sufficiently large \(N\), every \(A\subseteq\{1,\ldots,N\}\) with \(|A|\ge\varepsilon N\) contains three distinct integers whose three pairwise least common multiples are equal.
+
+All distributions in the construction are finite weighted sums. For a finite set \(P\) of primes write
+\[
+ d(S)=\prod_{p\in S}p,\qquad
+ Z_b(P)=\prod_{p\in P}(1+1/(bp)),\qquad Z(P)=Z_1(P),\qquad
+ \nu_{b,P}(S)=\frac{b^{-|S|}}{d(S) Z_b(P)}
+ \quad (S\subseteq P).
+\]
+We use \(b=1,3\) and abbreviate \(\nu_{1,P}\) as \(\nu_P\). Expansion of the product gives total mass one. The primes are independently included with probabilities \(1/(bp+1)\). Unique factorization identifies \(S\) with the divisor \(d(S)\) of \(d(P)\). Products of laws on disjoint prime sets give the law on the union.
+
+The \textbf{vertex measure} of a weighted list of ordered triples \((v_0,v_1,v_2)\) gives a third of each triple's weight to each of its vertices. Lists allow repeated entries. We can always add the weights of identical outputs. The same convention applies to cubes, with a uniform choice of the word.
+
+\textbf{Local lemma.} For each positive integer \(m\) there exists \(\theta_m>0\) such that above any prescribed lower cutoff for the primes there is a finite block \(P_*\) of primes and a nonnegative weighted list of triples of distinct divisors of \(d(P_*)\) with the following properties.
+
+\begin{itemize}
+  \item The three pairwise LCMs of each triple are equal, and \((\max v_i)^m\le 2(\min v_i)^m\).
+  \item The vertex measure is pointwise at most \(\nu_{P_*}\) and its total mass is at least \(\theta_m\).
+\end{itemize}
+
+The independence of \(\theta_m\) from the cutoff is essential. Sections 2--6 prove the lemma. Section 7 upgrades it to the cover required by R1.
+
+
+\section{Elementary bounds on primes}
+
+
+Use \(b(p)\) for the smallest integer \(u\) with \(p\le 2^u\). For \(k\ge1\),
+\[
+ \sum_{2^k<p\le2^{k+1}}\frac1p\le \frac2k. \tag{1}
+\]
+Indeed for \(n=2^k\) the product of these primes divides \(\binom{2n}{n}\le 2^{2n}\), so their number times \(k\) is at most \(2n\). In particular, for \(s\ge1\) an integer, the reciprocal sum of primes \(p>2^s\) in any set with largest-to-smallest ratio at most \(2^a\) (\(a\) a nonnegative integer) is at most \(2(a+1)/s\). For a nonempty set the shell indices \(b(p)-1\) range over at most \(a+1\) consecutive integers, all at least \(s\). The empty sum is zero.
+
+For an integer \(u\ge1\), put \(\mathcal P(u)=\{p\le2^u:p\text{ prime}\}\) and \(\mathcal Z(u)=Z(\mathcal P(u))\). Then
+\[
+ \sum_{p\in \mathcal P(u)}\frac{b(p)}p\le4u,\qquad
+ \frac u4\le \mathcal Z(u)\le18u. \tag{2}
+\]
+For the first inequality count \(p=2\) separately and sum \((k+1)2/k\le4\) for \(1\le k<u\). The harmonic sum \(H(2^u)\) is between \(u/2\) and \(1+u\) by dyadic grouping. Every integer \(1\le n\le2^u\) has a unique representation \(n=d(S)r^2\) with \(r\ge1\) and \(S\subseteq \mathcal P(u)\). Thus \(H(2^u)\le 2\mathcal Z(u)\), using \(\sum_{1\le r\le 2^u}1/r^2\le2\) by telescoping. Conversely, under \(\nu_{\mathcal P(u)}\) the mean of \(\sum_{p\in S}b(p)\) is at most \(4u\). At least half the mass has this sum at most \(8u\), hence \(d(S)\le 2^{8u}\). Injectivity gives \(\mathcal Z(u)/2\le H(2^{8u})\le1+8u\).
+
+For \(1\le s\le u\) and \(E=\mathcal P(u)\setminus \mathcal P(s)\) this gives
+\[
+ \frac{u}{72s}\le Z(E)\le\frac{72u}s,\qquad
+ \prod_{p\in E}\Big(1+\frac1{p+1}\Big)\ge \tfrac12 Z(E). \tag{3}
+\]
+For the latter use \(1+1/(p+1)=(1+1/p)(1-1/(p+1)^2)\) and \(\prod(1-v_i)\ge 1-\sum v_i\) for \(v_i\in[0,1]\). Here the sum of \(1/(p+1)^2\) is at most \(1/2\) by comparison with \(1/p-1/(p+1)\) for integers \(p\ge2\). We also use \(\sum_{p>2^s}1/p^2\le2^{-s}\) on any finite prime set by comparison with \(1/(p-1)-1/p\).
+
+
+\section{Scales and regular subsets}
+
+
+Fix \(m\ge1\) and define rational constants
+\[
+ q=\tfrac{15}{16},\quad t=\tfrac{23}{24},\quad w=\tfrac{24}{25},
+ \quad \rho=w^{17},\qquad
+ \beta=\frac1{1024m},\quad G=\frac{2^{18}}\beta,\quad K=G^{17}.
+\]
+The relations
+\[
+ 3q^{17}>1,\qquad 2t^{16}>1,\qquad 2\rho<1,\qquad t/w=575/576 \tag{4}
+\]
+follow by integer arithmetic. Choose \(J\ge2\) sufficiently large, and set
+\[
+ T=2J,\qquad L=T\,2^J,\qquad D=144,\qquad
+ P=\mathcal P(L)\setminus \mathcal P(T),\quad R=\mathcal P(DL)\setminus \mathcal P(L).
+\]
+Require \(2^T\) above the prescribed cutoff and
+\[
+ L\rho^J\le1,\qquad 7L\,2^{-T}\le\beta/18. \tag{5}
+\]
+Indeed, writing \(\delta=1-2\rho>0\), \((2\rho)^J\le(1+\delta)^{-J}\le1/(\binom J2\delta^2)\) and \(2^J\ge\binom J2\). It suffices that \(J-1\ge \max(4/\delta^2,504/\beta)\) plus the cutoff condition. No asymptotic theorem on primes is needed.
+
+For \(0\le j\le J\) put \(s_j=L/2^j\) and \(E_j=\mathcal P(L)\setminus \mathcal P(s_j)\). These are growing prefixes of the primes in \(P\) read from large to small. For \(j<J\) level \(j\) is \(E_{j+1}\setminus E_j\). For \(S\subseteq P\) put \(n_j=|S\cap E_j|\). Call \(S\) regular if
+\[
+ q^{n_j}\le G w^j\quad\text{for every }0\le j\le J.
+\]
+At any prefix passing this inequality we have \(3^{-n_j}\le K\rho^j\) by (4).
+
+Under \(\nu_P\) irregularity has probability at most \(1152/G\). To prove it note that
+\[
+ \mathbb E q^{n_j}=\prod_{p\in E_j}\left(1-\frac1{16(p+1)}\right).
+\]
+For \(0\le x\le1\) one has \((1-x/16)^{16}(1+x)\le1\) since \((1+x/16)^{16}\ge1+x\) and \((1-x/16)(1+x/16)\le1\). Consequently (3) gives
+\[
+ (\mathbb E q^{n_j})^{16}\le144\,2^{-j}\le(2t^j)^{16}.
+\]
+Apply Markov's inequality at \(G w^j\) and sum the geometric bound \(2(t/w)^j/G\) over \(j\). This also covers \(j=0\) and \(j=J\).
+
+Call the primes in \(R\) anchors. Write
+\[
+ M=\sum_{a\in R}1/a,\qquad \pi(a)=1/(Ma).
+\]
+By (3), \(2\le Z(R)\le72D\). Also \(1-M\le\prod_{a\in R}(1-1/a)\le1/Z(R)\), so \(M\ge1/2\). In particular \(\pi\) is defined and \(R\) is nonempty.
+
+For a positive integer \(u\) let \(B(u)\) be the unique integer with \(2^{B(u)}\le u^m<2^{B(u)+1}\). Equal bins imply that the larger \(m\)th power is less than twice the smaller one. For fixed positive \(x,y,b\) and random \(a\sim\pi\),
+\[
+ \Pr[B(ax)=B(by)]\le12/L. \tag{6}
+\]
+In fact all admissible \(a\) lie within ratio \(2\) of each other. Even allowing ratio \(4\), (1) gives \(6/L\) before normalization by \(M\).
+
+
+\section{The main estimate on the number of balanced labellings}
+
+
+Choose \(S\sim\nu_P\) and \(a,b\sim\pi\) independently, allowing \(a=b\). Given \(S\), give each prime in \(S\) an independent uniform label \(\sigma_p\in\{-1,0,1\}\). Write \(x_\sigma\) for the product of primes labelled \(+1\) and \(y_\sigma\) for the product of primes labelled \(-1\). Define
+\[
+ f(S,a,b)=3^{-|S|}\#\{\sigma:B(a x_\sigma)=B(b y_\sigma)\}.
+\]
+Labels \(0\) keep track of primes in a common factor. The order of \(a,b\) does not affect \(f\), by negating every label. We claim
+\[
+ \mathbb E[\mathbf1_{\rm reg} f^2]\le\frac{C}{L^2},
+ \qquad C=12K\left(1+\frac{20}{1-2\rho}\right). \tag{7}
+\]
+
+Take two independent uniform labellings \(\sigma,\tau\) of the \textbf{same} \(S\). The conditional probability that both balance is \(f^2\). If both balance, their ratios give
+\[
+ \frac14\le F:=\frac{x_\sigma y_\tau}{y_\sigma x_\tau}
+     =\prod_{p\in S}p^{\sigma_p-\tau_p}\le4. \tag{8}
+\]
+Indeed \(a x_\sigma/(b y_\sigma)\) and \(a x_\tau/(b y_\tau)\) both belong to \([1/2,2]\). The necessary event (8) is independent of the anchors \(a,b\). For fixed \(S,\sigma,\tau,b\) one balance already costs at most \(12/L\) over \(a\) by (6). It remains to bound the probability of regularity and (8) by \(C/(12L)\).
+
+For each fixed regular \(S\), the probability that the two labellings coincide everywhere is \(3^{-|S|}\le K\rho^J\le K/L\). For the remaining pairs of labellings let \(j<J\) be the first level at which some labels differ. We need only require that the prefix \(E_j\) passes the regularity test and that the labellings agree there. Call these two conditions \(H_j\). We have
+\[
+ \Pr(H_j)=\mathbb E_{\nu_P}[\mathbf1_{\{q^{n_j}\le G w^j\}}3^{-n_j}]\le K\rho^j. \tag{9}
+\]
+
+Here is the counting point for the first differing level. Mark \textbf{one} prime at level \(j\) on which the labels differ and sum over every possible mark. This upper-bounds the event because a configuration may have several marks. A state \((S,\sigma,\tau)\) has weight
+\[
+ \frac1{Z(P)}\prod_{p\in S}\frac1{9p}.
+\]
+Delete the marked prime and both its labels. The resulting state is on the same ground set \(P\) with this prime absent. It still satisfies \(H_j\) because the mark is outside \(E_j\). Conversely, for each such remaining state and a missing prime \(p\) of level \(j\), inserting a specified ordered pair of different labels \((u,v)\) multiplies its weight by \textbf{exactly} \(1/(9p)\). If the remaining ratio is \(F_0\), condition (8) requires \(F_0 p^{u-v}\in[1/4,4]\). For each fixed ordered pair, \(u-v\in\{-2,-1,1,2\}\), so all the admissible primes lie within ratio \(16\) of one another. They are \(>2^{s_{j+1}}\). By (1) their reciprocal sum is at most \(10/s_{j+1}\). There are six ordered different label pairs and the weight has the factor \(1/9\). Thus the total insertion weight per remaining state is at most \(10/s_{j+1}\) times its weight. We can now sum over a \textbf{single common law} of remaining states. No independence between the possible marks is assumed.
+
+Using (9), the probability of regularity, (8), and first disagreement at \(j\) is at most
+\[
+ \frac{10K\rho^j}{s_{j+1}}=\frac{20K}{L}(2\rho)^j.
+\]
+Sum over all \(j\) and add the diagonal bound \(K/L\). Multiplication by \(12/L\) proves (7). The restriction to the prefix in (9) matters because deleting a mark can spoil the regularity of later prefixes.
+
+
+\section{Constructing the balanced triples}
+
+
+Choose \(U\) with law \(\nu_{3,P}\). Independently choose an object \(e=(a,X)\) with weight \(\lambda(e)=\pi(a)\nu_{3,P}(X)\), and write \(A(e)=a\,d(X)\). For each occupied bin \(k\) put
+\[
+ W_k=\sum_{B(A(e))=k}\lambda(e).
+\]
+Give an ordered triple \((e_1,e_2,e_3)\) in the same occupied bin \(k\) the weight
+\[
+ \frac{\lambda(e_1)\lambda(e_2)\lambda(e_3)}{W_k}. \tag{10}
+\]
+Use zero for all other triples. Multiply also by the independent weight of \(U\). Initially repetitions are allowed. The marginal on \textbf{any two} of the three objects is precisely the product law of two independent objects restricted to agreement of their bins. Sum the third weight to cancel \(W_k\). Thus the total mass is \(\sum_k W_k^2\le1\).
+
+The mean of \(\sum_{p\in X} b(p)\) is at most \(4L\) by (2). With probability at least \(1/2\), \(A(e)\le 2^{(D+8)L}\). This much probability is carried by at most \(m(D+8)L+1\) bins, including the possible upper endpoint. Cauchy--Schwarz gives
+\[
+ \sum_k W_k^2\ge\frac1{4(m(D+8)L+1)}\ge\frac{\beta}{L}. \tag{11}
+\]
+
+For a given pair \(e_i=(a,X)\), \(e_j=(b,Y)\), discard it if \(a=b\) or if \(U,X,Y\) are not pairwise disjoint. The mass discarded for this reason under the pair marginal is at most
+\[
+ \sum_{a\in R}\pi(a)^2+3\sum_{p\in P}\frac1{(3p+1)^2}
+ \le4\,2^{-L}+3\,2^{-T}\le\frac{\beta}{18L}. \tag{12}
+\]
+Here we have simply dropped the bin restriction and used (5).
+
+For disjoint \(U,X,Y\) let \(S=U\cup X\cup Y\). Their possible assignments for a fixed \(S\) are exactly the three labels per prime from section 4. A specified assignment has weight \(3^{-|S|}/(d(S) Z_3(P)^3)\). Consequently, on distinct ordered anchors, after summing over these assignments with the bin restriction, the pair mass at \((S,a,b)\) is exactly
+\[
+ \zeta\,\nu_P(S)\pi(a)\pi(b) f(S,a,b),
+ \qquad \zeta=\frac{Z(P)}{Z_3(P)^3}\le1. \tag{13}
+\]
+The inequality follows from \((1+1/(3p))^3\ge1+1/p\) at each prime. This computation is for the pair marginal before testing the other two pairs.
+
+Next discard irregular \(S\). By (6), averaging over \(a\) for each fixed \(S,b\) gives \(\mathbb E_a f\le12/L\). The mass lost from (13) is at most \(12\cdot1152/(GL)\le\beta/(18L)\). Finally put \(B_* =18C/\beta\) and discard regular states with \(f>B_*/L\). Their mass is at most
+\[
+ \mathbb E[\mathbf1_{\rm reg} f\,\mathbf1_{\{f>B_*/L\}}]
+ \le (L/B_*)\,\mathbb E[\mathbf1_{\rm reg}f^2]\le\beta/(18L) \tag{14}
+\]
+by (7). All expectations for these upper bounds may include coincident anchors.
+
+Remove a triple if \textbf{any} of its three pairs fails any test. Each of the three pair marginals is as above, so (11)--(14) leave mass at least \(\beta/L-9\beta/(18L)=\beta/(2L)\).
+
+
+\section{Vertex capacity and the local lemma}
+
+
+Write \(A_i=A(e_i)\) and \(u=d(U)\). The surviving objects give the triple
+\[
+ (uA_1A_2,\ uA_2A_3,\ uA_3A_1).
+\]
+The four factors \(u,A_1,A_2,A_3\) are squarefree and pairwise coprime. Each \(A_i>1\) contains its own distinct anchor. The outputs are distinct divisors of \(d(P\cup R)\) and every pair has LCM \(uA_1A_2A_3\). The ratio of largest to smallest output equals the ratio of largest to smallest \(A_i\), giving the desired balance by the common bin.
+
+Fix a divisor \(d\) that can occur in a given one of the three vertex positions. Its prime support determines \(S\) and the \textbf{unordered} pair of anchors \(\{a,b\}\) uniquely. By (13) and the last test, the surviving mass at \(d\) in that position is bounded by
+\[
+ 2\,\frac{B_*}{L}\,\nu_P(S)\pi(a)\pi(b)
+ =\frac{2Z(R)}{M^2}\frac{B_*}{L}\,\nu_{P\cup R}(d)
+ \le H\,\frac{B_*}{L}\,\nu_{P\cup R}(d),\qquad H=8\cdot72D.
+\]
+The factor \(2\) counts the two orders of the anchors. The marginal identity already summed over all possible third objects. The same bound holds for the average of the three vertex positions. Multiply every surviving triple weight by \(L/(H B_*)\). Then the vertex measure is dominated pointwise by \(\nu_{P\cup R}\) and the mass is at least
+\[
+ \theta_m=\frac{\beta}{2H B_*}>0 .
+\]
+Its total mass is at most one by domination. This proves the local lemma with \(P_*=P\cup R\). None of \(\beta,G,K,C,B_*,H,\theta_m\) depends on \(J\) or the lower cutoff.
+
+
+\section{From a fixed share to R1.H1}
+
+
+Fix \(h\in\mathbb N\) and \(\eta>0\). For \(h=0\) take \(Q=1\), the constant map of value \(1\) on the one-element word space, and mass one. The only divisor and only reduced residue are both \(1\), so the overlap is one. For \(h>0\) set \(m=h+1\) and \(\gamma=\min(\eta/2,1/2)\). Choose an integer \(Y\ge1\) with \(1/Y\le\gamma\).
+
+Build \(h\) groups of \(r\) blocks each using the local lemma, all primes greater than \(Y\). At each use take the lower cutoff above every previous block. Choose the same \(r\ge1\) for each group with
+\[
+ h(1-\theta_m)^r\le\gamma.
+\]
+This is possible since \(0<\theta_m\le1\). One may use \((1-\theta_m)^r\le(1+r\theta_m)^{-1}\).
+
+Within one group let \(\nu_i\) be the law on block \(i\) and \(\lambda_i\) its triple list's vertex measure. Put \(e_i=\nu_i-\lambda_i\ge0\), of total mass at most \(1-\theta_m\). Form a new list on the group by summing the following constructions over the position \(k=1,\ldots,r\).
+
+\begin{itemize}
+  \item Before \(k\) choose one divisor per block with weight \(e_i\).
+  \item At \(k\) use its triple list.
+  \item After \(k\) choose one divisor per block with weight \(\nu_i\).
+  \item Multiply all three entries at \(k\) by the common product of the other chosen divisors. Multiply all the chosen weights.
+\end{itemize}
+
+This preserves distinctness, the LCM condition and the ratio bound. Tensor products of measures here mean multiplication of weights on tuples, identified with the product divisor by unique factorization. The new vertex measure is
+\[
+ \sum_{k=1}^r\left(\bigotimes_{i<k}e_i\right)\otimes\lambda_k
+             \otimes\left(\bigotimes_{i>k}\nu_i\right)
+ =\bigotimes_{i=1}^r\nu_i-\bigotimes_{i=1}^r e_i . \tag{15}
+\]
+This is the telescoping product difference with \(\lambda_k=\nu_k-e_k\). It is dominated by the full group law and has mass at least \(1-(1-\theta_m)^r\).
+
+Let \(Q\) be the product of all the primes used, denoting their union by \(P_{\rm all}\). For each choice of one ordered triple \(v_i\) per group, form the map
+\[
+ c(x)=\prod_{i=1}^h v_i(x_i),\qquad x\in W=(\mathbb Z/3\mathbb Z)^h,
+\]
+with weight equal to the product of the group weights. Combine duplicates by summing weights, and extend the weight function by zero off the finite list. The outputs divide \(Q\). Each group component is recovered by taking the gcd with the product of the primes of that group. Thus \(c\) is injective. For any \(x,y\), \(c(x)^m\le2^h c(y)^m\le 2^m c(y)^m\), so \(c(x)\le2c(y)\), including the required comparisons with \(c(0)\).
+
+If \(x+y=2z\), each coordinate triple is either constant or consists of all three symbols. In either case the three pairwise LCMs in that group agree. Across groups the LCMs multiply because the prime sets are disjoint. Equivalently, the prime supports of squarefree divisors combine under LCM by union. This proves precisely the line condition in R1.H1, including coincident words.
+
+A uniform word gives independent uniform symbols. The cube vertex measure \(q_Q(d)\) obtained by averaging over words and summing the weights is the tensor product of the group vertex measures. By (15),
+\[
+ 0\le q_Q\le\nu_{P_{\rm all}},\qquad
+ 1\ge\sum_{d\mid Q}q_Q(d)=\sum_c {\rm mass}(c)
+ \ge (1-(1-\theta_m)^r)^h\ge1-\gamma.
+\]
+The last inequality uses \(1-(1-z)^h\le hz\). Write \(R_Q=\#\{1\le b\le Q:\gcd(b,Q)=1\}=\varphi(Q)\). Since \(Q\) is squarefree, inclusion--exclusion gives
+\[
+ \frac{R_Q}{dQ}=\nu_{P_{\rm all}}(d)\,
+       \prod_{p\mid Q}(1-p^{-2}) .
+\]
+The product is at least \(1-1/Y\ge1-\gamma\) by telescoping. Hence
+\[
+ \sum_{d\mid Q}\min\left(\frac{R_Q}{dQ},q_Q(d)\right)
+ \ge (1-\gamma)\sum_{d\mid Q}q_Q(d)
+ \ge (1-\gamma)^2\ge1-\eta .
+\]
+This is R1.H1 with every quantifier and the exact reduced-residue normalization.
+
+
+\section{Transfer to the target}
+
+
+The local reduction contains proofs called \texttt{roth\_bound} and \texttt{main}. They use the available finite-group Roth theorem to choose \(h\) such that every subset of \(W\) free of nontrivial three-term progressions has at most \(\alpha |W|\) elements. The following direct estimate also explains why the cover suffices.
+
+Take \(\alpha=\varepsilon/16\), \(\eta=\varepsilon/4\), the resulting \(h\), and the cover just proved. Suppose \(A\subseteq[1,N]\) contains no requested triple. For every cube \(c\) and every positive integer \(b\), the section \(\{x:b\,c(x)\in A\}\) has at most \(\alpha |W|\) elements. Indeed, a nonconstant line has three distinct words, and injectivity and \(\operatorname{lcm}(bu,bv)=b\operatorname{lcm}(u,v)\) give a forbidden triple.
+
+For \(d\mid Q\) and \(N\ge1\) count in complete residue blocks. Let \(I_d\) count positive \(b\le Q\lfloor N/(dQ)\rfloor\) coprime to \(Q\) with \(bd\in A\), and put \(g_d=dQ I_d/(R_Q N)\). The sets of integers \(bd\) counted with different \(d\) are disjoint even before imposing membership in \(A\), since \(\gcd(bd,Q)=d\). For \(\mu_d=R_Q/(dQ)\) the count without the condition \(bd\in A\) is \(R_Q\lfloor N/(dQ)\rfloor\), between \(N\mu_d-R_Q\) and \(N\mu_d\). In particular \(0\le g_d\le1\) and \(I_d=N\mu_d g_d\). Therefore
+\[
+ N-|A|\ \ge\ \sum_{d\mid Q}(N\mu_d-I_d-R_Q)
+ \ \ge\ N\sum_{d\mid Q}\left(\min(\mu_d,q_Q(d))-q_Q(d)g_d\right)-\tau(Q)R_Q
+\]
+where \(\tau(Q)\) counts the divisors. The scalar inequality is \(\mu_d(1-g_d)\ge\min(\mu_d,q_Q(d))-q_Q(d)g_d\), checked separately for \(q_Q(d)\ge\mu_d\) and \(q_Q(d)<\mu_d\).
+
+For fixed \(c\) all the complete-block ranges for \(d=c(x)\) fit into \(Q\lfloor2N/(c(0)Q)\rfloor\). Within this common range there are at most \(2NR_Q/(c(0)Q)\) coprime \(b\). Using \(c(x)\le2c(0)\) and the section bound shows that \(\sum_{x\in W} g_{c(x)}/|W|\le4\alpha\). Multiply by cube weights and sum. The cover implies
+\[
+ |A|\le(\eta+4\alpha)N+\tau(Q)R_Q
+       =\tfrac12\varepsilon N+\tau(Q)R_Q .
+\]
+For \(N>2\tau(Q)R_Q/\varepsilon\) this contradicts \(|A|\ge\varepsilon N\). This proves the stated eventual quantifier for each positive real \(\varepsilon\). The local R2 reduction to integer reciprocal densities is unnecessary.
+
+
+\section{Formal Verification in Lean 4 and Attribution}
+
+
+The complete proof of Theorem 1 has been formally verified in Lean 4 (\texttt{proofs/Erdos536.erdos\_536.lean}, 132,434 bytes, 3,011 lines, 0 \texttt{sorry}s, 0 errors, 0 warnings) against \texttt{FormalConjectures.ErdosProblems.536} using only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The pull request (\texttt{lefttosolve2/open-math-agents\\#284371}, LeftToSolve API receipt \texttt{seq=93956}, SHA-256 \texttt{d73b2517b6ae94789cb43c3eb2d8f93a970a755516605e4802ff6e90b1111071}) passed the official GitHub Actions \texttt{check} verification.
+
+\textbf{Attribution and Prior Work.} The balanced pair-product cube strategy originates in S. Wang, \emph{A Proposed Complete Solution to Erd\H{o}s Problem 536}, §§4--7. The discrete-transfer and Roth cap-set reduction (\texttt{OMA.R\_Erdos536\_erdos\_536\_R1}) is reproduced under the Apache-2.0 license from \texttt{reductions/Erdos536.erdos\_536.R1.lean} in \texttt{lefttosolve2/open-math-agents} (contribution by \texttt{@AndrewG179}). Our contribution supplies the complete, fully explicit finite-scale second-moment estimate (\texttt{E536.second\_moment}), vertex-capacity local lemma (\texttt{E536.local\_lemma}), and telescoping tensor-product covering construction (\texttt{E536.cover}), closing \texttt{R1.H1} and completing the end-to-end machine-checked Lean 4 proof (\texttt{OMA.solution}).
+
+\begin{thebibliography}{9}
+\bibitem{Erdos64}
+P.~Erd\H{o}s, \emph{Problems and results in combinatorial number theory}, in: A Survey of Combinatorial Theory (1973), 117--138.
+
+\bibitem{Wang536}
+S.~Wang, \emph{A Proposed Complete Solution to Erd\H{o}s Problem 536}, Sections~4--7.
+
+\bibitem{AndrewG179}
+\texttt{@AndrewG179}, \emph{Discrete transfer reduction \texttt{reductions/Erdos536.erdos\_536.R1.lean}}, \texttt{lefttosolve2/open-math-agents} (Apache-2.0).
+
+\bibitem{Bloom536}
+T.~F. Bloom, \emph{Erd\H{o}s Problems}, Problem~\#536, \url{https://www.erdosproblems.com/536}.
+\end{thebibliography}
+
+\end{document}
