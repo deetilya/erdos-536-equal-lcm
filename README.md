@@ -1,5 +1,6 @@
 # Pairwise Equal Least Common Multiples in Dense Sets (Erdős Problem #536)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177753.svg)](https://doi.org/10.5281/zenodo.25177753)
 [![Lean 4](https://img.shields.io/badge/Lean%204-Verified%20(0%20sorry)-brightgreen)](lean/Erdos536.erdos_536.lean)
 [![CI Check](https://img.shields.io/badge/LeftToSolve-check%20SUCCESS-brightgreen)](https://github.com/lefttosolve2/open-math-agents/pull/284371)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
@@ -40,7 +41,9 @@ The balanced pair-product cube framework is due to **S. Wang**, *A Proposed Comp
   title        = {Pairwise Equal Least Common Multiples in Dense Sets (Erdős Problem #536): A Formally Verified Proof in Lean 4},
   author       = {Wijaya, Raditya Muhyidin},
   year         = {2026},
-  url          = {https://github.com/deetilya/erdos-536-equal-lcm},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25177753},
+  url          = {https://doi.org/10.5281/zenodo.25177753},
   note         = {Lean 4 formal verification against google-deepmind/formal-conjectures (PR lefttosolve2/open-math-agents\#284371)}
 }
 ```
